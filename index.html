@@ -16,7 +16,7 @@
     </style>
     <link rel="stylesheet" href="/styles/globalStyles.css">
     <link rel="stylesheet" href="/styles/header.css?v=mobile-nav-spacing-20260905">
-    <link rel="stylesheet" href="/styles/main.css?v=announcement-icons-20260905">
+    <link rel="stylesheet" href="/styles/main.css?v=announcement-multi-20261201">
     <link rel="stylesheet" href="/styles/footer.css?v=visitor-counter-bg-20260905">
     <link rel="shortcut icon" href="/assets/favicon.png" type="image/x-icon">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
@@ -223,7 +223,7 @@
 
                     // Load banners
                     initCarousel(cfg.banners || ['/assets/jcsinais01.png', '/assets/jcsinais02.png', '/assets/jcsinais03.png', '/assets/jcsinais04.png']);
-                    showAnnouncement(cfg.announcement);
+                    showAnnouncements(Array.isArray(cfg.announcements) ? cfg.announcements : (cfg.announcement ? [cfg.announcement] : []));
                 } catch (e) {
                     console.error('Config error:', e);
                     initCarousel(['/assets/jcsinais01.png', '/assets/jcsinais02.png', '/assets/jcsinais03.png', '/assets/jcsinais04.png']);
@@ -240,23 +240,65 @@
                 return '#' + [r, g, b].map(c => c.toString(16).padStart(2, '0')).join('');
             }
 
-            function showAnnouncement(announcement) {
-                if (!announcement?.enabled || !announcement?.link) return;
+            function showAnnouncements(list) {
+                if (!Array.isArray(list) || !list.length) return;
 
-                let url;
-                try {
-                    url = new URL(announcement.link);
-                    if (!['http:', 'https:'].includes(url.protocol)) return;
-                } catch (_) { return; }
+                const now = Date.now();
+                const visibleItems = [];
+                for (const raw of list.slice(0, 4)) {
+                    if (!raw || !raw.enabled) continue;
 
-                const storageKey = `announcement-hidden-until:${url.href}`;
-                if (Number(localStorage.getItem(storageKey)) > Date.now()) return;
+                    let url = null;
+                    const rawLink = String(raw.link || '').trim();
+                    if (rawLink) {
+                        try {
+                            const parsed = new URL(rawLink);
+                            if (['http:', 'https:'].includes(parsed.protocol)) {
+                                url = parsed;
+                            }
+                        } catch (_) {}
+                    }
+
+                    const image = String(raw.image || '').trim();
+                    if (!url && !image) continue;
+
+                    const storageKey = `announcement-hidden-until:${raw.id || ''}:${url ? url.href : ''}:${image}`;
+                    const legacyKey = !image && url ? `announcement-hidden-until:${url.href}` : null;
+                    if (Number(localStorage.getItem(storageKey)) > now) continue;
+                    if (legacyKey && Number(localStorage.getItem(legacyKey)) > now) continue;
+
+                    visibleItems.push({
+                        id: raw.id || '',
+                        url,
+                        image,
+                        title: String(raw.title || '').trim(),
+                        description: String(raw.description || '').trim(),
+                        storageKey,
+                        legacyKey
+                    });
+                }
+
+                if (!visibleItems.length) return;
 
                 const overlay = document.getElementById('announcement-overlay');
+                const modal = document.getElementById('announcement-modal');
+                const mediaWrap = document.getElementById('announcement-media');
+                const mediaImg = document.getElementById('announcement-image');
+                const iconWrap = document.getElementById('announcement-icon-wrap');
                 const favicon = document.getElementById('announcement-favicon');
                 const faviconIcon = document.getElementById('announcement-favicon-icon');
+                const eyebrowEl = document.getElementById('announcement-eyebrow');
+                const titleEl = document.getElementById('announcement-title');
+                const descEl = document.getElementById('announcement-description');
+                const pager = document.getElementById('announcement-pager');
+                const prevBtn = document.getElementById('announcement-prev');
+                const nextBtn = document.getElementById('announcement-next');
+                const dotsWrap = document.getElementById('announcement-dots');
+                const counterEl = document.getElementById('announcement-counter');
                 const hideOption = document.getElementById('announcement-hide-24h');
-                const domain = url.hostname.replace(/^www\./i, '');
+                const openBtn = document.getElementById('announcement-open');
+                const dismissBtn = document.getElementById('announcement-dismiss');
+
                 const socialIcons = [
                     { domains: ['whatsapp.com', 'wa.me'], icon: 'fa-whatsapp', color: '#25d366' },
                     { domains: ['t.me', 'telegram.me', 'telegram.org'], icon: 'fa-telegram', color: '#2ca5e0' },
@@ -264,33 +306,185 @@
                     { domains: ['facebook.com', 'fb.com'], icon: 'fa-facebook-f', color: '#1877f2' },
                     { domains: ['tiktok.com'], icon: 'fa-tiktok', color: '#fff' }
                 ];
-                const social = socialIcons.find(item => item.domains.some(itemDomain => domain === itemDomain || domain.endsWith(`.${itemDomain}`)));
 
-                if (social) {
-                    favicon.hidden = true;
-                    faviconIcon.hidden = false;
-                    faviconIcon.className = `fa-brands ${social.icon}`;
-                    faviconIcon.style.color = social.color;
-                } else {
-                    faviconIcon.hidden = true;
-                    favicon.hidden = false;
-                    favicon.src = `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(url.origin)}`;
-                    favicon.onerror = () => { favicon.hidden = true; };
-                }
-                document.getElementById('announcement-title').textContent = `Conheça ${domain}`;
-                overlay.hidden = false;
+                let currentIndex = 0;
+
+                const onKeyDown = (event) => {
+                    if (overlay.hidden) return;
+                    if (event.key === 'Escape') {
+                        close();
+                    } else if (visibleItems.length > 1 && event.key === 'ArrowLeft') {
+                        currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+                        renderSlide(currentIndex);
+                    } else if (visibleItems.length > 1 && event.key === 'ArrowRight') {
+                        currentIndex = (currentIndex + 1) % visibleItems.length;
+                        renderSlide(currentIndex);
+                    }
+                };
 
                 const close = () => {
-                    if (hideOption.checked) localStorage.setItem(storageKey, String(Date.now() + 86400000));
+                    if (hideOption.checked) {
+                        const hideUntil = String(Date.now() + 86400000);
+                        visibleItems.forEach(item => {
+                            localStorage.setItem(item.storageKey, hideUntil);
+                            if (item.legacyKey) localStorage.setItem(item.legacyKey, hideUntil);
+                        });
+                    }
                     overlay.hidden = true;
+                    document.removeEventListener('keydown', onKeyDown);
                 };
+
+                function applyIconMode(item) {
+                    const domain = item.url ? item.url.hostname.replace(/^www\./i, '') : '';
+                    const social = domain
+                        ? socialIcons.find(entry => entry.domains.some(d => domain === d || domain.endsWith(`.${d}`)))
+                        : null;
+
+                    if (social) {
+                        iconWrap.hidden = false;
+                        favicon.hidden = true;
+                        faviconIcon.hidden = false;
+                        faviconIcon.className = `fa-brands ${social.icon}`;
+                        faviconIcon.style.color = social.color;
+                    } else if (item.url) {
+                        iconWrap.hidden = false;
+                        faviconIcon.hidden = true;
+                        favicon.hidden = false;
+                        favicon.src = `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(item.url.origin)}`;
+                        favicon.onerror = () => { favicon.hidden = true; };
+                    } else {
+                        iconWrap.hidden = true;
+                    }
+
+                    eyebrowEl.hidden = false;
+                    titleEl.hidden = false;
+                    titleEl.textContent = item.title || (domain ? `Conheça ${domain}` : 'Novidade');
+                    descEl.hidden = false;
+                    descEl.textContent = item.description || 'Temos uma novidade para você. Toque no botão para acessar.';
+                }
+
+                function renderSlide(idx) {
+                    const item = visibleItems[idx];
+                    if (!item) return;
+
+                    const hasImage = Boolean(item.image);
+                    modal.classList.toggle('has-image', hasImage);
+
+                    if (hasImage) {
+                        mediaWrap.hidden = false;
+                        mediaImg.src = item.image;
+                        mediaImg.alt = item.title || 'Anúncio promocional';
+                        mediaImg.onerror = () => {
+                            mediaWrap.hidden = true;
+                            modal.classList.remove('has-image');
+                            applyIconMode(item);
+                        };
+                        iconWrap.hidden = true;
+                        eyebrowEl.hidden = true;
+
+                        if (item.title) {
+                            titleEl.hidden = false;
+                            titleEl.textContent = item.title;
+                        } else {
+                            titleEl.hidden = true;
+                            titleEl.textContent = '';
+                        }
+
+                        if (item.description) {
+                            descEl.hidden = false;
+                            descEl.textContent = item.description;
+                        } else {
+                            descEl.hidden = true;
+                            descEl.textContent = '';
+                        }
+
+                        if (item.url) {
+                            mediaImg.classList.add('is-clickable');
+                            mediaImg.onclick = () => {
+                                window.open(item.url.href, '_blank', 'noopener,noreferrer');
+                                close();
+                            };
+                        } else {
+                            mediaImg.classList.remove('is-clickable');
+                            mediaImg.onclick = null;
+                        }
+                    } else {
+                        mediaWrap.hidden = true;
+                        mediaImg.classList.remove('is-clickable');
+                        mediaImg.onclick = null;
+                        applyIconMode(item);
+                    }
+
+                    if (item.url) {
+                        openBtn.hidden = false;
+                        openBtn.onclick = () => {
+                            window.open(item.url.href, '_blank', 'noopener,noreferrer');
+                            close();
+                        };
+                    } else {
+                        openBtn.hidden = true;
+                        openBtn.onclick = null;
+                    }
+
+                    if (idx < visibleItems.length - 1) {
+                        dismissBtn.textContent = 'PRÓXIMO';
+                        dismissBtn.onclick = () => {
+                            currentIndex = idx + 1;
+                            renderSlide(currentIndex);
+                        };
+                    } else {
+                        dismissBtn.textContent = 'FECHAR';
+                        dismissBtn.onclick = close;
+                    }
+
+                    if (visibleItems.length > 1) {
+                        pager.hidden = false;
+                        counterEl.textContent = `${idx + 1} / ${visibleItems.length}`;
+                        dotsWrap.innerHTML = visibleItems.map((_, dotIdx) =>
+                            `<button type="button" class="announcement-dot${dotIdx === idx ? ' active' : ''}" aria-label="Ir para anúncio ${dotIdx + 1}" data-dot-idx="${dotIdx}"></button>`
+                        ).join('');
+                        dotsWrap.querySelectorAll('.announcement-dot').forEach(dot => {
+                            dot.onclick = () => {
+                                currentIndex = Number(dot.dataset.dotIdx);
+                                renderSlide(currentIndex);
+                            };
+                        });
+                    } else {
+                        pager.hidden = true;
+                        dotsWrap.innerHTML = '';
+                    }
+                }
+
+                prevBtn.onclick = () => {
+                    currentIndex = (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+                    renderSlide(currentIndex);
+                };
+                nextBtn.onclick = () => {
+                    currentIndex = (currentIndex + 1) % visibleItems.length;
+                    renderSlide(currentIndex);
+                };
+
+                let touchStartX = 0;
+                modal.ontouchstart = (e) => {
+                    if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+                };
+                modal.ontouchend = (e) => {
+                    if (visibleItems.length <= 1 || !e.changedTouches || !e.changedTouches.length) return;
+                    const deltaX = e.changedTouches[0].clientX - touchStartX;
+                    if (Math.abs(deltaX) > 45) {
+                        currentIndex = deltaX < 0
+                            ? (currentIndex + 1) % visibleItems.length
+                            : (currentIndex - 1 + visibleItems.length) % visibleItems.length;
+                        renderSlide(currentIndex);
+                    }
+                };
+
                 document.getElementById('announcement-close').onclick = close;
-                document.getElementById('announcement-dismiss').onclick = close;
-                document.getElementById('announcement-open').onclick = () => {
-                    window.open(url.href, '_blank', 'noopener,noreferrer');
-                    close();
-                };
                 overlay.onclick = event => { if (event.target === overlay) close(); };
+                document.addEventListener('keydown', onKeyDown);
+
+                renderSlide(currentIndex);
+                overlay.hidden = false;
             }
 
             function initCarousel(banners) {
@@ -1383,16 +1577,27 @@
     </main>
 
     <div class="announcement-overlay" id="announcement-overlay" hidden>
-        <section class="announcement-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
+        <section class="announcement-modal" id="announcement-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-title">
             <button class="announcement-close" id="announcement-close" type="button" aria-label="Fechar anúncio">×</button>
-            <div class="announcement-icon"><img id="announcement-favicon" alt=""><i id="announcement-favicon-icon" hidden aria-hidden="true"></i></div>
-            <span class="announcement-eyebrow">NOVIDADE</span>
-            <h2 id="announcement-title">Confira esta novidade</h2>
-            <p>Temos uma novidade para você. Toque no botão para acessar.</p>
-            <label class="announcement-hide-option"><input type="checkbox" id="announcement-hide-24h"> Não mostrar por 24 horas</label>
-            <div class="announcement-actions">
-                <button class="announcement-primary" id="announcement-open" type="button">ACESSAR AGORA</button>
-                <button class="announcement-secondary" id="announcement-dismiss" type="button">FECHAR</button>
+            <div class="announcement-media" id="announcement-media" hidden>
+                <img id="announcement-image" alt="Anúncio">
+            </div>
+            <div class="announcement-body">
+                <div class="announcement-icon" id="announcement-icon-wrap"><img id="announcement-favicon" alt=""><i id="announcement-favicon-icon" hidden aria-hidden="true"></i></div>
+                <span class="announcement-eyebrow" id="announcement-eyebrow">NOVIDADE</span>
+                <h2 id="announcement-title">Confira esta novidade</h2>
+                <p id="announcement-description">Temos uma novidade para você. Toque no botão para acessar.</p>
+                <div class="announcement-pager" id="announcement-pager" hidden>
+                    <button class="announcement-nav-btn" id="announcement-prev" type="button" aria-label="Anúncio anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="announcement-dots" id="announcement-dots"></div>
+                    <span class="announcement-counter" id="announcement-counter">1 / 1</span>
+                    <button class="announcement-nav-btn" id="announcement-next" type="button" aria-label="Próximo anúncio"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <label class="announcement-hide-option"><input type="checkbox" id="announcement-hide-24h"> Não mostrar por 24 horas</label>
+                <div class="announcement-actions">
+                    <button class="announcement-primary" id="announcement-open" type="button">ACESSAR AGORA</button>
+                    <button class="announcement-secondary" id="announcement-dismiss" type="button">FECHAR</button>
+                </div>
             </div>
         </section>
     </div>

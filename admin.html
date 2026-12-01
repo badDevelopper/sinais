@@ -781,7 +781,7 @@
 
         .announcement-editor {
             display: none;
-            max-width: 620px;
+            max-width: 820px;
             margin: 20px auto 0;
         }
 
@@ -789,13 +789,15 @@
 
         .announcement-editor-card {
             display: grid;
-            grid-template-columns: auto 1fr;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
             gap: 12px 16px;
-            padding: 28px;
+            padding: 22px 24px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 18px;
             background: linear-gradient(145deg, rgba(35, 24, 63, 0.9), rgba(15, 17, 34, 0.95));
             box-shadow: 0 16px 35px rgba(0, 0, 0, 0.22);
+            margin-bottom: 16px;
         }
 
         .announcement-editor-icon {
@@ -809,17 +811,209 @@
             font-size: 20px;
         }
 
-        .announcement-editor-card h2 { margin: 2px 0 5px; font-size: 19px; }
+        .announcement-editor-card h2 { margin: 2px 0 4px; font-size: 19px; }
         .announcement-editor-card p { margin: 0; color: #94a3b8; font-size: 13px; line-height: 1.45; }
-        .announcement-editor-toggle,
-        .announcement-editor-field,
-        .announcement-editor-save { grid-column: 1 / -1; }
+
+        .announcement-toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .announcement-count-badge {
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .btn-ann-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--admin-theme);
+            color: #fff;
+            font: 700 13px Inter, sans-serif;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-ann-add:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+        .btn-ann-add:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .announcement-items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .announcement-item-card {
+            padding: 18px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(28, 22, 50, 0.88), rgba(13, 15, 30, 0.95));
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+        }
+
+        .announcement-item-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .announcement-item-head-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .announcement-item-badge {
+            padding: 5px 11px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .announcement-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-ann-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: #cbd5e1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .btn-ann-icon:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); color: #fff; }
+        .btn-ann-icon:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn-ann-icon.danger:hover { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+        .announcement-item-body {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .announcement-photo-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .announcement-photo-preview {
+            width: 100%;
+            height: 190px;
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            background: #09090f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            overflow: hidden;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .announcement-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .announcement-photo-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-ann-photo {
+            flex: 1;
+            padding: 9px 10px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            font: 700 12px Inter, sans-serif;
+            cursor: pointer;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-ann-photo:hover { background: rgba(255, 255, 255, 0.15); }
+        .btn-ann-photo.remove {
+            flex: 0 0 auto;
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.32);
+            color: #fca5a5;
+        }
+
+        .announcement-fields-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
         .announcement-editor-toggle { display: flex; align-items: center; gap: 10px; color: #e2e8f0; font-size: 14px; font-weight: 700; cursor: pointer; }
-        .announcement-editor-field label { display: block; margin-bottom: 8px; color: #cbd5e1; font-size: 12px; font-weight: 700; }
-        .announcement-editor-field input { width: 100%; box-sizing: border-box; padding: 13px 14px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; background: #09090f; color: #fff; font: inherit; outline: none; }
-        .announcement-editor-field input:focus { border-color: var(--admin-theme); }
-        .announcement-editor-field small { display: block; margin-top: 8px; color: #94a3b8; font-size: 11px; }
-        .announcement-editor-save { width: auto; justify-self: start; margin-top: 4px; }
+        .announcement-editor-field label { display: block; margin-bottom: 6px; color: #cbd5e1; font-size: 12px; font-weight: 700; }
+        .announcement-editor-field input,
+        .announcement-editor-field textarea { width: 100%; box-sizing: border-box; padding: 11px 13px; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; background: #09090f; color: #fff; font: inherit; font-size: 13px; outline: none; }
+        .announcement-editor-field textarea { min-height: 68px; resize: vertical; }
+        .announcement-editor-field input:focus,
+        .announcement-editor-field textarea:focus { border-color: var(--admin-theme); }
+        .announcement-editor-field small { display: block; margin-top: 6px; color: #94a3b8; font-size: 11px; }
+
+        .announcement-footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding: 18px 22px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(35, 24, 63, 0.9), rgba(15, 17, 34, 0.95));
+        }
+
+        .announcement-counter-color-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .announcement-editor-save { width: auto; }
 
         /* Collapsible Sections */
         .se-section {
@@ -1871,6 +2065,13 @@
                 padding: 18px 14px !important;
                 grid-template-columns: 1fr !important;
             }
+            .announcement-item-body {
+                grid-template-columns: 1fr !important;
+            }
+            .announcement-footer-bar {
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }
             .se-preview {
                 justify-content: center;
                 text-align: center;
@@ -2000,25 +2201,29 @@
             <div class="announcement-editor-card">
                 <div class="announcement-editor-icon"><i class="fa-solid fa-bullhorn"></i></div>
                 <div>
-                    <h2>Anúncio Pop-up</h2>
-                    <p>Configure o link que será exibido quando o visitante abrir o site.</p>
+                    <h2>Anúncios Pop-up (até 4)</h2>
+                    <p>Crie até 4 anúncios com foto de propaganda e/ou link para exibir quando o visitante entrar no site.</p>
                 </div>
-                <label class="announcement-editor-toggle">
-                    <span class="social-toggle"><input type="checkbox" id="announcement-quick-enabled"><span class="social-toggle-slider"></span></span>
-                    <span>Ativar anúncio</span>
-                </label>
-                <div class="announcement-editor-field">
-                    <label for="announcement-quick-link">Link do anúncio</label>
-                    <input type="url" id="announcement-quick-link" placeholder="https://chat.whatsapp.com/...">
-                    <small>WhatsApp, Telegram, Facebook, Instagram, TikTok ou qualquer link HTTP/HTTPS.</small>
+                <div class="announcement-toolbar-actions">
+                    <span class="announcement-count-badge" id="announcement-count-badge">0 / 4</span>
+                    <button type="button" class="btn-ann-add" id="announcement-add-btn">
+                        <i class="fa-solid fa-plus"></i> Adicionar Anúncio
+                    </button>
                 </div>
-                <div class="announcement-editor-field">
-                    <label for="visitor-counter-bg-color">Fundo da faixa de acessos</label>
-                    <input type="color" id="visitor-counter-bg-color" value="#15171b" style="width:54px; height:40px; padding:3px; cursor:pointer;">
-                    <small>Cor do fundo em “acessos ao site” e “conectados agora”.</small>
+            </div>
+
+            <div class="announcement-items-list" id="announcement-items-list"></div>
+
+            <div class="announcement-footer-bar">
+                <div class="announcement-counter-color-wrap">
+                    <input type="color" id="visitor-counter-bg-color" value="#15171b" style="width:46px; height:40px; padding:3px; border-radius:8px; border:1px solid rgba(255,255,255,0.16); background:#09090f; cursor:pointer;">
+                    <div class="announcement-editor-field" style="margin:0;">
+                        <label for="visitor-counter-bg-color" style="margin-bottom:2px;">Fundo da faixa de acessos</label>
+                        <small style="margin-top:0;">Cor do fundo em “acessos ao site” e “conectados agora”.</small>
+                    </div>
                 </div>
                 <button type="button" class="btn-se-save announcement-editor-save" id="announcement-quick-save">
-                    <i class="fa-solid fa-floppy-disk"></i> Salvar Anúncio
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar Anúncios
                 </button>
             </div>
         </div>
@@ -2168,23 +2373,20 @@
                 <div class="se-section-header" onclick="toggleSection(this)">
                     <div class="se-section-icon"><i class="fa-solid fa-bullhorn"></i></div>
                     <div>
-                        <div class="se-section-title">Anúncio Pop-up</div>
-                        <div class="se-section-desc">Convite com favicon do link e opção de ocultar por 24 horas</div>
+                        <div class="se-section-title">Anúncios Pop-up (até 4)</div>
+                        <div class="se-section-desc">Gerencie até 4 pop-ups com foto promocional e link na aba Anúncio</div>
                     </div>
                     <i class="fa-solid fa-chevron-down se-chevron"></i>
                 </div>
                 <div class="se-section-body">
                     <div class="se-section-content">
-                        <div class="se-field" style="margin-bottom:16px;">
-                            <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
-                                <span class="social-toggle"><input type="checkbox" id="se-announcement-enabled"><span class="social-toggle-slider"></span></span>
-                                Mostrar anúncio ao abrir o site
-                            </label>
-                        </div>
-                        <div class="se-field">
-                            <label>Link do anúncio</label>
-                            <input type="url" id="se-announcement-link" placeholder="https://chat.whatsapp.com/... ou https://t.me/...">
-                            <small style="display:block; margin-top:7px; color:#94a3b8; font-size:11px;">Use WhatsApp, Telegram, Instagram, Facebook, TikTok ou qualquer link HTTP/HTTPS.</small>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                            <div id="se-announcement-summary" style="color:#cbd5e1; font-size:13px; line-height:1.5;">
+                                Nenhum anúncio configurado ainda.
+                            </div>
+                            <button type="button" class="btn-se-save" style="padding:10px 16px; font-size:13px;" onclick="document.querySelector('.ptab[data-provider=\'announcement\']').click()">
+                                <i class="fa-solid fa-bullhorn"></i> Gerenciar Anúncios
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -3892,27 +4094,268 @@
             }
         }
 
+        const MAX_ANNOUNCEMENTS = 4;
+        let announcementItems = [];
+
+        function createEmptyAnnouncement(enabled = false) {
+            return {
+                id: 'ann_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                enabled,
+                link: '',
+                image: '',
+                title: '',
+                description: ''
+            };
+        }
+
+        function updateAnnouncementSummaryEl(list) {
+            const summaryEl = document.getElementById('se-announcement-summary');
+            if (!summaryEl) return;
+            const items = Array.isArray(list) ? list : [];
+            const active = items.filter(a => a && a.enabled && (a.link || a.image)).length;
+            const withImage = items.filter(a => a && a.image).length;
+            if (!items.length || (!active && !items.some(a => a.link || a.image))) {
+                summaryEl.textContent = 'Nenhum anúncio configurado ainda.';
+                return;
+            }
+            summaryEl.innerHTML = `<strong>${items.length}</strong> de ${MAX_ANNOUNCEMENTS} anúncio(s) cadastrado(s) &bull; <strong>${active}</strong> ativo(s) &bull; <strong>${withImage}</strong> com foto.`;
+        }
+
+        function renderAnnouncementItems() {
+            const listEl = document.getElementById('announcement-items-list');
+            const badgeEl = document.getElementById('announcement-count-badge');
+            const addBtn = document.getElementById('announcement-add-btn');
+
+            if (badgeEl) badgeEl.textContent = `${announcementItems.length} / ${MAX_ANNOUNCEMENTS}`;
+            if (addBtn) addBtn.disabled = announcementItems.length >= MAX_ANNOUNCEMENTS;
+
+            if (!announcementItems.length) {
+                listEl.innerHTML = `<div class="announcement-item-card" style="text-align:center; color:#94a3b8;">Nenhum anúncio na lista. Clique em <strong>Adicionar Anúncio</strong> acima para criar até 4 anúncios.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = announcementItems.map((item, idx) => `
+                <div class="announcement-item-card" data-ann-idx="${idx}">
+                    <div class="announcement-item-head">
+                        <div class="announcement-item-head-left">
+                            <span class="announcement-item-badge">Anúncio #${idx + 1}</span>
+                            <label class="announcement-editor-toggle">
+                                <span class="social-toggle"><input type="checkbox" class="ann-enabled-input" data-idx="${idx}" ${item.enabled ? 'checked' : ''}><span class="social-toggle-slider"></span></span>
+                                <span>Ativo</span>
+                            </label>
+                        </div>
+                        <div class="announcement-item-controls">
+                            <button type="button" class="btn-ann-icon ann-move-up" data-idx="${idx}" title="Mover para cima" ${idx === 0 ? 'disabled' : ''}>
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                            <button type="button" class="btn-ann-icon ann-move-down" data-idx="${idx}" title="Mover para baixo" ${idx === announcementItems.length - 1 ? 'disabled' : ''}>
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </button>
+                            <button type="button" class="btn-ann-icon danger ann-remove" data-idx="${idx}" title="Remover anúncio">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="announcement-item-body">
+                        <div class="announcement-photo-box">
+                            <div class="announcement-photo-preview">
+                                ${item.image
+                                    ? `<img src="${escapeHtml(item.image)}" alt="Foto do anúncio #${idx + 1}">`
+                                    : `<i class="fa-regular fa-image" style="font-size:26px; color:#64748b;"></i><span>Foto da propaganda<br>(opcional)</span>`
+                                }
+                            </div>
+                            <input type="file" class="ann-file-input" data-idx="${idx}" accept="image/*" style="display:none;">
+                            <div class="announcement-photo-btns">
+                                <button type="button" class="btn-ann-photo ann-upload-btn" data-idx="${idx}">
+                                    <i class="fa-solid fa-upload"></i> ${item.image ? 'Trocar Foto' : 'Enviar Foto'}
+                                </button>
+                                ${item.image ? `<button type="button" class="btn-ann-photo remove ann-remove-photo" data-idx="${idx}" title="Remover foto"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                            </div>
+                        </div>
+                        <div class="announcement-fields-col">
+                            <div class="announcement-editor-field">
+                                <label>Link do anúncio (opcional se tiver foto)</label>
+                                <input type="url" class="ann-link-input" data-idx="${idx}" value="${escapeHtml(item.link || '')}" placeholder="https://chat.whatsapp.com/... ou https://...">
+                                <small>Se preencher o link, o botão "ACESSAR AGORA" (e o clique na foto) abrem este endereço.</small>
+                            </div>
+                            <div class="announcement-editor-field">
+                                <label>Título (opcional)</label>
+                                <input type="text" class="ann-title-input" data-idx="${idx}" maxlength="120" value="${escapeHtml(item.title || '')}" placeholder="Ex: Bônus exclusivo hoje!">
+                            </div>
+                            <div class="announcement-editor-field">
+                                <label>Texto / Descrição (opcional)</label>
+                                <textarea class="ann-desc-input" data-idx="${idx}" maxlength="300" placeholder="Mensagem curta exibida abaixo da foto ou título...">${escapeHtml(item.description || '')}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            listEl.querySelectorAll('.ann-enabled-input').forEach(el => {
+                el.addEventListener('change', () => {
+                    announcementItems[Number(el.dataset.idx)].enabled = el.checked;
+                });
+            });
+            listEl.querySelectorAll('.ann-link-input').forEach(el => {
+                el.addEventListener('input', () => {
+                    announcementItems[Number(el.dataset.idx)].link = el.value;
+                });
+            });
+            listEl.querySelectorAll('.ann-title-input').forEach(el => {
+                el.addEventListener('input', () => {
+                    announcementItems[Number(el.dataset.idx)].title = el.value;
+                });
+            });
+            listEl.querySelectorAll('.ann-desc-input').forEach(el => {
+                el.addEventListener('input', () => {
+                    announcementItems[Number(el.dataset.idx)].description = el.value;
+                });
+            });
+            listEl.querySelectorAll('.ann-move-up').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    if (idx <= 0) return;
+                    [announcementItems[idx - 1], announcementItems[idx]] = [announcementItems[idx], announcementItems[idx - 1]];
+                    renderAnnouncementItems();
+                });
+            });
+            listEl.querySelectorAll('.ann-move-down').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    if (idx >= announcementItems.length - 1) return;
+                    [announcementItems[idx + 1], announcementItems[idx]] = [announcementItems[idx], announcementItems[idx + 1]];
+                    renderAnnouncementItems();
+                });
+            });
+            listEl.querySelectorAll('.ann-remove').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    announcementItems.splice(idx, 1);
+                    renderAnnouncementItems();
+                });
+            });
+            listEl.querySelectorAll('.ann-upload-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    const fileInput = listEl.querySelector(`.ann-file-input[data-idx="${idx}"]`);
+                    if (fileInput) fileInput.click();
+                });
+            });
+            listEl.querySelectorAll('.ann-remove-photo').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.idx);
+                    announcementItems[idx].image = '';
+                    renderAnnouncementItems();
+                });
+            });
+            listEl.querySelectorAll('.ann-file-input').forEach(input => {
+                input.addEventListener('change', async () => {
+                    const idx = Number(input.dataset.idx);
+                    const file = input.files && input.files[0];
+                    if (!file) return;
+
+                    const uploadBtn = listEl.querySelector(`.ann-upload-btn[data-idx="${idx}"]`);
+                    if (uploadBtn) {
+                        uploadBtn.disabled = true;
+                        uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+                    }
+
+                    const formData = new FormData();
+                    formData.append('image', file);
+                    try {
+                        const res = await fetch('/api/admin/announcement/upload-image', {
+                            method: 'POST',
+                            headers: { 'X-Admin-Token': authToken },
+                            body: formData
+                        });
+                        if (res.status === 401) { showLogin(); return; }
+                        if (res.status === 413) {
+                            showToast('Foto muito grande (máx 50MB).', 'error');
+                            return;
+                        }
+                        const data = await res.json();
+                        if (!res.ok || !data.success) throw new Error(data.error || 'Erro ao enviar foto');
+                        announcementItems[idx].image = data.imagePath;
+                        renderAnnouncementItems();
+                        showToast('Foto do anúncio enviada!');
+                    } catch (err) {
+                        showToast(err.message || 'Erro ao enviar foto', 'error');
+                        renderAnnouncementItems();
+                    } finally {
+                        input.value = '';
+                    }
+                });
+            });
+        }
+
+        document.getElementById('announcement-add-btn').addEventListener('click', () => {
+            if (announcementItems.length >= MAX_ANNOUNCEMENTS) {
+                showToast('Limite máximo de 4 anúncios atingido.', 'error');
+                return;
+            }
+            announcementItems.push(createEmptyAnnouncement(true));
+            renderAnnouncementItems();
+        });
+
         async function loadAnnouncementEditor() {
             try {
                 const res = await fetch('/api/admin/site-config', { headers: authHeaders() });
                 if (res.status === 401) { showLogin(); return; }
                 const cfg = await res.json();
-                const announcement = cfg.announcement || {};
-                document.getElementById('announcement-quick-enabled').checked = Boolean(announcement.enabled);
-                document.getElementById('announcement-quick-link').value = announcement.link || '';
+                const list = Array.isArray(cfg.announcements) && cfg.announcements.length
+                    ? cfg.announcements
+                    : (cfg.announcement && (cfg.announcement.enabled || cfg.announcement.link || cfg.announcement.image)
+                        ? [cfg.announcement]
+                        : [createEmptyAnnouncement(false)]);
+
+                announcementItems = list.slice(0, MAX_ANNOUNCEMENTS).map((item, idx) => ({
+                    id: item.id || `ann_${idx + 1}`,
+                    enabled: Boolean(item.enabled),
+                    link: item.link || '',
+                    image: item.image || '',
+                    title: item.title || '',
+                    description: item.description || ''
+                }));
                 document.getElementById('visitor-counter-bg-color').value = cfg.visitorCounterBgColor || '#15171b';
+                renderAnnouncementItems();
             } catch (_) {
-                showToast('Erro ao carregar anúncio', 'error');
+                showToast('Erro ao carregar anúncios', 'error');
             }
         }
 
         document.getElementById('announcement-quick-save').addEventListener('click', async () => {
             const button = document.getElementById('announcement-quick-save');
-            const enabled = document.getElementById('announcement-quick-enabled').checked;
-            const link = document.getElementById('announcement-quick-link').value.trim();
-            if (enabled && !link) {
-                showToast('Cole o link antes de ativar o anúncio.', 'error');
-                return;
+
+            const sanitized = [];
+            for (let idx = 0; idx < announcementItems.length; idx++) {
+                const item = announcementItems[idx];
+                const link = String(item.link || '').trim();
+                const image = String(item.image || '').trim();
+                const title = String(item.title || '').trim();
+                const description = String(item.description || '').trim();
+                const enabled = Boolean(item.enabled);
+
+                if (link) {
+                    try {
+                        const parsed = new URL(link);
+                        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('protocol');
+                    } catch (_) {
+                        showToast(`Anúncio #${idx + 1}: o link deve começar com http:// ou https://.`, 'error');
+                        return;
+                    }
+                }
+                if (enabled && !link && !image) {
+                    showToast(`Anúncio #${idx + 1}: informe um link ou envie uma foto antes de ativar.`, 'error');
+                    return;
+                }
+                sanitized.push({
+                    id: item.id || `ann_${idx + 1}`,
+                    enabled,
+                    link,
+                    image,
+                    title,
+                    description
+                });
             }
 
             button.disabled = true;
@@ -3922,19 +4365,21 @@
                     method: 'PUT',
                     headers: authHeaders(),
                     body: JSON.stringify({
-                        announcement: { enabled, link },
+                        announcements: sanitized,
                         visitorCounterBgColor: document.getElementById('visitor-counter-bg-color').value
                     })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) throw new Error(data.error || 'Erro ao salvar');
+                announcementItems = sanitized;
+                updateAnnouncementSummaryEl(announcementItems);
                 button.innerHTML = '<i class="fa-solid fa-check"></i> Salvo!';
-                showToast('Anúncio salvo com sucesso!');
+                showToast('Anúncios salvos com sucesso!');
             } catch (error) {
-                showToast(error.message || 'Erro ao salvar anúncio', 'error');
+                showToast(error.message || 'Erro ao salvar anúncios', 'error');
             } finally {
                 button.disabled = false;
-                setTimeout(() => { button.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar Anúncio'; }, 1600);
+                setTimeout(() => { button.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Salvar Anúncios'; }, 1600);
             }
         });
 
@@ -4004,11 +4449,10 @@
             // Banners
             renderBannerGrid(cfg.banners || []);
 
-            const announcement = cfg.announcement || {};
-            const annEnabled = document.getElementById('se-announcement-enabled');
-            if (annEnabled) annEnabled.checked = Boolean(announcement.enabled);
-            const annLink = document.getElementById('se-announcement-link');
-            if (annLink) annLink.value = announcement.link || '';
+            const announcementsList = Array.isArray(cfg.announcements)
+                ? cfg.announcements
+                : (cfg.announcement ? [cfg.announcement] : []);
+            updateAnnouncementSummaryEl(announcementsList);
 
             // Photo
             document.getElementById('se-photo-thumb').src = cfg.profilePhoto;
@@ -4439,10 +4883,6 @@
                 navbarBgColor: document.getElementById('se-navbar-bg-color').value,
                 footerBgColor: document.getElementById('se-footer-bg-color').value,
                 footerTextColor: document.getElementById('se-footer-text-color').value,
-                announcement: {
-                    enabled: document.getElementById('se-announcement-enabled').checked,
-                    link: document.getElementById('se-announcement-link').value.trim()
-                },
                 socialLinks: loadedSocialLinks,
                 top3Games: [
                     document.getElementById('se-top1-game').value.trim(),

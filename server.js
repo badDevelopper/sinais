@@ -900,6 +900,50 @@ app.post('/api/admin/games/bulk-update', requireAuth, (req, res) => {
    SITE CONFIG API - social card + site customization
    =================================================== */
 const siteConfigFile = path.join(__dirname, 'site-config.json');
+const announcementsDir = path.join(__dirname, 'assets', 'announcements');
+const MAX_ANNOUNCEMENTS = 4;
+
+function normalizeAnnouncementItem(item, idx) {
+  const fallbackId = `ann_${idx + 1}`;
+  const rawId = item && item.id ? String(item.id).trim() : '';
+  return {
+    id: rawId || fallbackId,
+    enabled: Boolean(item && item.enabled),
+    link: String((item && item.link) || '').trim(),
+    image: String((item && item.image) || '').trim(),
+    title: String((item && item.title) || '').trim(),
+    description: String((item && item.description) || '').trim(),
+  };
+}
+
+function normalizeAnnouncements(rawList, legacyAnnouncement) {
+  if (Array.isArray(rawList)) {
+    return rawList.slice(0, MAX_ANNOUNCEMENTS).map((item, idx) => normalizeAnnouncementItem(item, idx));
+  }
+  if (
+    legacyAnnouncement &&
+    (legacyAnnouncement.enabled ||
+      String(legacyAnnouncement.link || '').trim() ||
+      String(legacyAnnouncement.image || '').trim())
+  ) {
+    return [normalizeAnnouncementItem(legacyAnnouncement, 0)];
+  }
+  return [];
+}
+
+function syncLegacyAnnouncement(announcements) {
+  const chosen = announcements.find(item => item.enabled) || announcements[0];
+  if (!chosen) {
+    return { enabled: false, link: '', image: '', title: '', description: '' };
+  }
+  return {
+    enabled: Boolean(chosen.enabled),
+    link: chosen.link || '',
+    image: chosen.image || '',
+    title: chosen.title || '',
+    description: chosen.description || '',
+  };
+}
 
 function readSiteConfig() {
   let config = {
@@ -923,16 +967,24 @@ function readSiteConfig() {
     instagram: { enabled: true, label: 'Instagram', link: '', color: '#e1306c' },
     facebook: { enabled: false, label: 'Facebook', link: '', color: '#1877f2' },
     telegram: { enabled: false, label: 'Telegram', link: '', color: '#2ca5e0' },
-    announcement: { enabled: false, link: '' },
+    announcement: { enabled: false, link: '', image: '', title: '', description: '' },
+    announcements: [],
     visitorCounterBgColor: '#15171b'
   };
 
+  let parsed = null;
   if (fs.existsSync(siteConfigFile)) {
     try {
-      const parsed = JSON.parse(fs.readFileSync(siteConfigFile, 'utf8'));
+      parsed = JSON.parse(fs.readFileSync(siteConfigFile, 'utf8'));
       config = { ...config, ...parsed };
     } catch(e) {}
   }
+
+  config.announcements = normalizeAnnouncements(
+    parsed && Array.isArray(parsed.announcements) ? parsed.announcements : null,
+    config.announcement
+  );
+  config.announcement = syncLegacyAnnouncement(config.announcements);
 
   // Merge port from port.json if exists
   try {
@@ -1010,7 +1062,7 @@ app.get('/api/admin/site-config', requireAuth, (req, res) => {
 // Update site config
 app.put('/api/admin/site-config', requireAuth, (req, res) => {
   try {
-    const { siteName, themeColor, cardColor, platformsColor, platformsDisplayMode, platformsTitle, platformsSubtitle, showChart, updateColor, bgColor, buttonColor, navbarBgColor, footerBgColor, footerTextColor, visitorCounterBgColor, displayName, username, whatsapp, instagram, facebook, telegram, port, top3Games, socialLinks, announcement } = req.body;
+    const { siteName, themeColor, cardColor, platformsColor, platformsDisplayMode, platformsTitle, platformsSubtitle, showChart, updateColor, bgColor, buttonColor, navbarBgColor, footerBgColor, footerTextColor, visitorCounterBgColor, displayName, username, whatsapp, instagram, facebook, telegram, port, top3Games, socialLinks, announcement, announcements } = req.body;
     const current = readSiteConfig();
 
     if (siteName !== undefined) current.siteName = siteName;
@@ -1031,7 +1083,53 @@ app.put('/api/admin/site-config', requireAuth, (req, res) => {
     if (displayName !== undefined) current.displayName = displayName;
     if (username !== undefined) current.username = username;
     if (top3Games !== undefined) current.top3Games = top3Games;
-    if (announcement !== undefined) {
+    if (announcements !== undefined) {
+      if (!Array.isArray(announcements)) {
+        return res.status(400).json({ error: 'Formato inválido para a lista de anúncios.' });
+      }
+      const sanitized = [];
+      const list = announcements.slice(0, MAX_ANNOUNCEMENTS);
+      for (let idx = 0; idx < list.length; idx++) {
+        const item = list[idx] || {};
+        let link = String(item.link || '').trim();
+        if (link) {
+          try {
+            const url = new URL(link);
+            if (!['http:', 'https:'].includes(url.protocol)) throw new Error('protocol');
+            link = url.href;
+          } catch (_) {
+            return res.status(400).json({ error: `Anúncio #${idx + 1}: o link deve começar com http:// ou https://.` });
+          }
+        }
+
+        const image = String(item.image || '').trim();
+        if (image) {
+          const isLocalAsset = image.startsWith('/assets/') && !image.includes('..');
+          let isHttpUrl = false;
+          if (!isLocalAsset) {
+            try {
+              const imgUrl = new URL(image);
+              isHttpUrl = ['http:', 'https:'].includes(imgUrl.protocol);
+            } catch (_) {}
+          }
+          if (!isLocalAsset && !isHttpUrl) {
+            return res.status(400).json({ error: `Anúncio #${idx + 1}: caminho da foto inválido.` });
+          }
+        }
+
+        const enabled = Boolean(item.enabled);
+        if (enabled && !link && !image) {
+          return res.status(400).json({ error: `Anúncio #${idx + 1}: informe um link ou envie uma foto antes de ativar.` });
+        }
+
+        const title = String(item.title || '').trim().slice(0, 120);
+        const description = String(item.description || '').trim().slice(0, 300);
+        const id = String(item.id || `ann_${idx + 1}`).trim() || `ann_${idx + 1}`;
+        sanitized.push({ id, enabled, link, image, title, description });
+      }
+      current.announcements = sanitized;
+      current.announcement = syncLegacyAnnouncement(sanitized);
+    } else if (announcement !== undefined) {
       let link = String(announcement?.link || '').trim();
       if (link) {
         try {
@@ -1042,7 +1140,18 @@ app.put('/api/admin/site-config', requireAuth, (req, res) => {
           return res.status(400).json({ error: 'O link do anúncio deve começar com http:// ou https://.' });
         }
       }
-      current.announcement = { enabled: Boolean(announcement?.enabled), link };
+      const updatedFirst = normalizeAnnouncementItem({
+        ...(Array.isArray(current.announcements) && current.announcements[0] ? current.announcements[0] : {}),
+        enabled: Boolean(announcement?.enabled),
+        link
+      }, 0);
+      if (!Array.isArray(current.announcements)) current.announcements = [];
+      if (current.announcements.length === 0) {
+        current.announcements.push(updatedFirst);
+      } else {
+        current.announcements[0] = updatedFirst;
+      }
+      current.announcement = syncLegacyAnnouncement(current.announcements);
     }
     
     // Save socialLinks
@@ -1250,6 +1359,37 @@ const uploadBanner = multer({
     const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.mp4', '.webm', '.mov', '.ogg'];
     const ext = path.extname(file.originalname).toLowerCase();
     cb(null, allowed.includes(ext));
+  }
+});
+
+const uploadAnnouncementImage = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      if (!fs.existsSync(announcementsDir)) fs.mkdirSync(announcementsDir, { recursive: true });
+      cb(null, announcementsDir);
+    },
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase() || '.png';
+      cb(null, 'announcement-' + Date.now() + '-' + Math.round(Math.random() * 1e4) + ext);
+    }
+  }),
+  limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, allowed.includes(ext));
+  }
+});
+
+// Upload promotional announcement image
+app.post('/api/admin/announcement/upload-image', requireAuth, uploadAnnouncementImage.single('image'), (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Nenhuma imagem enviada' });
+    const imagePath = '/assets/announcements/' + req.file.filename;
+    res.json({ success: true, imagePath });
+  } catch (e) {
+    console.error('Announcement image upload error:', e);
+    res.status(500).json({ error: e.message });
   }
 });
 
